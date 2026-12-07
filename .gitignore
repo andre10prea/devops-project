@@ -1,0 +1,6 @@
+# Allowlist: ignore everything at the top level,
+# then allow only the items below.
+# To publish something new, add a "!" line for it on purpose.
+/*
+!/.gitignore
+!/scripts/
