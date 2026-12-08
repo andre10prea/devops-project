@@ -1,12 +1,22 @@
 #!/usr/bin/env bash
-# safe-update.sh - shows the pending package updates on this server.
-# Version 2: stops at the first error.
+# safe-update.sh - installs the pending package updates on this server.
+# Version 3: installs updates and reports if a reboot is needed.
 
-set -euo pipefail                          # NEW
+set -euo pipefail
 
 echo "Host: $(hostname)"
-echo "Date: $(date '+%Y-%m-%d %H:%M:%S')"  # NEW format
+echo "Date: $(date '+%Y-%m-%d %H:%M:%S')"
 
 sudo apt-get update
-apt list --upgradable 2>/dev/null          # NEW: 2>/dev/null
-echo "Done."                               # NEW
+echo "Pending updates:"                                  # NEW
+apt list --upgradable 2>/dev/null
+
+sudo DEBIAN_FRONTEND=noninteractive apt-get upgrade -y   # NEW
+
+if [ -f /var/run/reboot-required ]; then                 # NEW
+    echo "REBOOT REQUIRED"
+else
+    echo "No reboot required."
+fi
+
+echo "Done."
