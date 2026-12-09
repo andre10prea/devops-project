@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # safe-update.sh - installs the pending package updates on this server.
-# Version 4: must run as root. Writes a log file.
+# Version 5: also installs new packages that updates need (for example a new kernel).
 # Usage: sudo ./safe-update.sh
 
 set -euo pipefail
@@ -22,7 +22,7 @@ main() {                                                          # NEW
     echo "Pending updates:"
     apt list --upgradable 2>/dev/null
 
-    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y --with-new-pkgs
 
     if [ -f /var/run/reboot-required ]; then
         echo "REBOOT REQUIRED. Packages:"
