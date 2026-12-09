@@ -5,8 +5,8 @@
 
 set -euo pipefail
 
-LOG_DIR="/var/log/safe-update"                                    # NEW
-LOG_FILE="$LOG_DIR/$(date '+%Y-%m-%d_%H-%M-%S').log"              # NEW
+LOG_DIR="/var/log/safe-update"
+LOG_FILE="$LOG_DIR/$(date '+%Y-%m-%d_%H-%M-%S').log"
 
 # Stop if the script does not run as root.
 if [ "$(id -u)" -ne 0 ]; then
@@ -14,7 +14,7 @@ if [ "$(id -u)" -ne 0 ]; then
     exit 1
 fi
 
-main() {                                                          # NEW
+main() {
     echo "Host: $(hostname)"
     echo "Start: $(date '+%Y-%m-%d %H:%M:%S')"
 
@@ -31,10 +31,10 @@ main() {                                                          # NEW
         echo "No reboot required."
     fi
 
-    echo "End: $(date '+%Y-%m-%d %H:%M:%S')"                      # NEW
+    echo "End: $(date '+%Y-%m-%d %H:%M:%S')"
     echo "Done."
-}                                                                 # NEW
+}
 
-mkdir -p "$LOG_DIR"                                               # NEW
-main 2>&1 | tee -a "$LOG_FILE"                                    # NEW
-echo "Log file: $LOG_FILE"                                        # NEW
+mkdir -p "$LOG_DIR"
+main 2>&1 | tee -a "$LOG_FILE"
+echo "Log file: $LOG_FILE"
