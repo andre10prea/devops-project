@@ -1,22 +1,40 @@
 #!/usr/bin/env bash
 # safe-update.sh - installs the pending package updates on this server.
-# Version 3: installs updates and reports if a reboot is needed.
+# Version 4: must run as root. Writes a log file.
+# Usage: sudo ./safe-update.sh
 
 set -euo pipefail
 
-echo "Host: $(hostname)"
-echo "Date: $(date '+%Y-%m-%d %H:%M:%S')"
+LOG_DIR="/var/log/safe-update"                                    # NEW
+LOG_FILE="$LOG_DIR/$(date '+%Y-%m-%d_%H-%M-%S').log"              # NEW
 
-sudo apt-get update
-echo "Pending updates:"                                  # NEW
-apt list --upgradable 2>/dev/null
-
-sudo DEBIAN_FRONTEND=noninteractive apt-get upgrade -y   # NEW
-
-if [ -f /var/run/reboot-required ]; then                 # NEW
-    echo "REBOOT REQUIRED"
-else
-    echo "No reboot required."
+# Stop if the script does not run as root.
+if [ "$(id -u)" -ne 0 ]; then
+    echo "ERROR: run this script as root: sudo $0" >&2
+    exit 1
 fi
 
-echo "Done."
+main() {                                                          # NEW
+    echo "Host: $(hostname)"
+    echo "Start: $(date '+%Y-%m-%d %H:%M:%S')"
+
+    apt-get update
+    echo "Pending updates:"
+    apt list --upgradable 2>/dev/null
+
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y
+
+    if [ -f /var/run/reboot-required ]; then
+        echo "REBOOT REQUIRED. Packages:"
+        cat /var/run/reboot-required.pkgs 2>/dev/null || echo "(no package list)"
+    else
+        echo "No reboot required."
+    fi
+
+    echo "End: $(date '+%Y-%m-%d %H:%M:%S')"                      # NEW
+    echo "Done."
+}                                                                 # NEW
+
+mkdir -p "$LOG_DIR"                                               # NEW
+main 2>&1 | tee -a "$LOG_FILE"                                    # NEW
+echo "Log file: $LOG_FILE"                                        # NEW
