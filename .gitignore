@@ -4,3 +4,8 @@
 /*
 !/.gitignore
 !/scripts/
+!/app/
+
+# Build output: created by "dotnet build" and "dotnet publish". Never commit it.
+bin/
+obj/
