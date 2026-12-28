@@ -16,7 +16,7 @@ app.MapGet("/", () =>
 {
     var html = new StringBuilder();
     html.Append("<!doctype html><html><head><meta charset=\"utf-8\"><title>HR app</title></head><body>");
-    html.Append("<h1>HR app v0.1</h1>");
+    html.Append("<h1>HR app v0.2</h1>");
 
     html.Append("<h2>Employees</h2><table border=\"1\"><tr><th>Name</th><th>Department</th><th>Holiday days per year</th></tr>");
     foreach (var e in FakeData.Employees)
